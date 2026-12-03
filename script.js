@@ -181,7 +181,7 @@ const WORLD_OBJECTS = [
         seatPos: { x: 587, y: 274, dir: 'up' }
     },
     {
-        id: 'projector_table', room: 'living', name: '추억 영사기 테이블',
+        id: 'projector_table', room: 'living', name: '영사기 테이블',
         x: 705, y: 145, w: 115, h: 62, solid: true,
         type: 'projector', prompt: '영사기 살펴보기', color: '#4c1d95'
     },
