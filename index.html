@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>하우스</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-body">
+
+    <canvas id="gameCanvas" class="game-canvas"></canvas>
+
+    <div class="hud-top-left">
+        <div class="hud-card room-header-card">
+            <div>
+                <div class="room-title-row">
+                    <i data-lucide="map-pin" class="icon-xs"></i>
+                    <span id="currentRoomName">안방</span>
+                </div>
+                <div class="time-display">
+                    <span id="timeOfDayText">--:--</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="btnToggleTime" title="빛" class="icon-btn icon-btn-amber">
+                    <i data-lucide="sunset" class="icon-sm"></i>
+                </button>
+                <button id="btnMute" title="효과음" class="icon-btn icon-btn-stone">
+                    <i data-lucide="volume-2" id="muteIcon" class="icon-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="hud-card stats-grid">
+            <div>
+                <div class="stat-header">
+                    <span class="stat-label"><i data-lucide="zap" class="icon-2xs text-yellow"></i> 에너지</span>
+                    <span id="statEnergyText" class="stat-val-yellow">70%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="statEnergyBar" class="progress-fill fill-energy" style="width: 70%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="stat-header">
+                    <span class="stat-label"><i data-lucide="utensils" class="icon-2xs text-orange"></i> 포만감</span>
+                    <span id="statHungerText" class="stat-val-orange">55%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="statHungerBar" class="progress-fill fill-hunger" style="width: 55%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="stat-header">
+                    <span class="stat-label"><i data-lucide="sparkles" class="icon-2xs text-sky"></i> 청결</span>
+                    <span id="statHygieneText" class="stat-val-sky">65%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="statHygieneBar" class="progress-fill fill-hygiene" style="width: 65%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="stat-header">
+                    <span class="stat-label"><i data-lucide="heart" class="icon-2xs text-rose"></i> 기분</span>
+                    <span id="statMoodText" class="stat-val-rose">75%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="statMoodBar" class="progress-fill fill-mood" style="width: 75%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hud-top-right">
+        <div class="hud-card minimap-card">
+            <div class="minimap-header">
+                <span>지도 (클릭해서 이동)</span>
+                <span class="minimap-hint">바닥 터치: 걷기</span>
+            </div>
+            <canvas id="minimapCanvas" width="148" height="112" title="지도에서 방을 클릭하면 자동으로 걸어가" class="minimap-canvas"></canvas>
+        </div>
+        <div class="hud-card quest-card">
+            <button id="btnToggleQuests" class="quest-toggle-btn">
+                <span class="quest-toggle-title"><i data-lucide="sparkles" class="icon-sm text-rose"></i> 힌트 (<span id="questProgressCount">0/5</span>)</span>
+                <i data-lucide="chevron-down" id="questChevron" class="icon-sm transition-transform"></i>
+            </button>
+            <ul id="questList" class="quest-list">
+            </ul>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div id="interactionPrompt" class="hidden interaction-prompt">
+        <button id="btnInteractFloating" class="animate-float btn-interact-floating">
+            <span class="key-badge font-mono-code">E / 스페이스</span>
+            <span id="interactionPromptText" class="prompt-text">살펴보기</span>
+        </button>
+    </div>
+
+    <div id="blowCandleOverlay" class="hidden blow-candle-overlay">
+        <div class="blow-candle-box">
+            <div class="blow-title">🎂 소원을 빌어봐!</div>
+            <p class="blow-desc">아래 버튼을 길게 눌러서 생일 촛불을 꺼봐!</p>
+            <div class="blow-track">
+                <div id="blowProgressBar" class="blow-fill" style="width: 0%"></div>
+            </div>
+            <div class="blow-actions">
+                <button id="btnHoldBlow" class="btn-hold-blow">
+                    💨 길게 눌러 촛불 끄기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="hud-bottom">
+        <div class="inventory-bar">
+            <div class="inventory-label">
+                가방
+            </div>
+            <div id="inventorySlots" class="inventory-slots"></div>
+        </div>
+    </div>
+
+    <div id="mobileControls" class="mobile-controls">
+        <div id="joystickZone" class="joystick-zone">
+            <div id="joystickKnob" class="joystick-knob"></div>
+        </div>
+        <button id="btnMobileInteract" class="btn-mobile-interact">
+            <i data-lucide="hand" class="icon-md"></i>
+            <span class="mobile-interact-label">행동</span>
+        </button>
+    </div>
+
+    <div id="modalLetter" class="hidden modal-backdrop modal-backdrop-75">
+        <div class="paper-texture letter-modal-box">
+            <button onclick="closeModal('modalLetter')" class="btn-close-letter">
+                <i data-lucide="x" class="icon-md-sm"></i>
+            </button>
+            <div class="letter-tag-row">
+                <i data-lucide="mail-open" class="icon-sm"></i>
+                <span id="letterTag">책상 위 쪽지</span>
+            </div>
+            <h2 id="letterTitle" class="font-handwriting letter-title">
+                편지 제목
+            </h2>
+            <div id="letterBody" class="font-handwriting letter-body"></div>
+            <div class="letter-footer">
+                <span id="letterSignature" class="font-handwriting letter-signature"></span>
+                <button onclick="closeModal('modalLetter')" class="btn-letter-confirm">
+                    간직하고 계속하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalCakeMaker" class="hidden modal-backdrop modal-backdrop-80">
+        <div class="dark-modal-box border-brown-light">
+            <div class="modal-header-between">
+                <div class="modal-title-group">
+                    <div class="modal-icon-badge badge-rose">
+                        <i data-lucide="cake" class="icon-md-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="modal-heading">생일 케이크 공방</h3>
+                        <p class="modal-subtext">파티를 위한 케이크를 만들어봐!</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modalCakeMaker')" class="btn-close-dark">
+                    <i data-lucide="x" class="icon-md-sm"></i>
+                </button>
+            </div>
+
+            <div class="cake-preview-box">
+                <canvas id="cakePreviewCanvas" width="180" height="140"></canvas>
+            </div>
+
+            <div class="cake-options">
+                <div>
+                    <label class="option-label">1. 크림 맛과 색 고르기:</label>
+                    <div class="option-grid-3">
+                        <button onclick="setCakeStyle('cream', '#fbcfe8')" class="btn-cake-cream cream-pink">🍓 딸기</button>
+                        <button onclick="setCakeStyle('cream', '#fef3c7')" class="btn-cake-cream cream-vanilla">🍦 바닐라</button>
+                        <button onclick="setCakeStyle('cream', '#78350f')" class="btn-cake-cream cream-choco">🍫 초콜릿</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="option-label">2. 토핑 고르기:</label>
+                    <div class="option-grid-3">
+                        <button onclick="setCakeStyle('topping', 'strawberry')" class="btn-cake-topping">🍓 생과일</button>
+                        <button onclick="setCakeStyle('topping', 'choco')" class="btn-cake-topping">🍪 초코칩</button>
+                        <button onclick="setCakeStyle('topping', 'sprinkles')" class="btn-cake-topping">✨ 스프링클</button>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="finishBakingCake()" class="btn-primary-gradient mt-5">
+                🎂 케이크 굽고 저장하기!
+            </button>
+        </div>
+    </div>
+
+    <div id="modalCooking" class="hidden modal-backdrop modal-backdrop-75">
+        <div class="dark-modal-box border-brown-dark">
+            <div class="modal-header-between">
+                <div class="modal-title-group">
+                    <div class="modal-icon-badge badge-orange">
+                        <i data-lucide="flame" class="icon-md-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="modal-heading">주방 가스레인지</h3>
+                        <p class="modal-subtext">식탁에서 먹을 음식을 만들어봐</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modalCooking')" class="btn-close-dark">
+                    <i data-lucide="x" class="icon-md-sm"></i>
+                </button>
+            </div>
+
+            <div class="dish-list">
+                <button onclick="startCharacterCooking('특제 볶음밥', '🍳', 45, 15, 10)" class="btn-dish">
+                    <div class="dish-info">
+                        <span class="dish-emoji">🍳</span>
+                        <div>
+                            <div class="dish-name">특제 볶음밥</div>
+                            <div class="dish-stats">포만감 +45 • 에너지 +15 • 기분 +10</div>
+                        </div>
+                    </div>
+                    <span class="dish-tag">요리하기</span>
+                </button>
+
+                <button onclick="startCharacterCooking('따뜻한 꿀 팬케이크', '🥞', 35, 10, 20)" class="btn-dish">
+                    <div class="dish-info">
+                        <span class="dish-emoji">🥞</span>
+                        <div>
+                            <div class="dish-name">따뜻한 꿀 팬케이크</div>
+                            <div class="dish-stats">포만감 +35 • 에너지 +10 • 기분 +20</div>
+                        </div>
+                    </div>
+                    <span class="dish-tag">요리하기</span>
+                </button>
+
+                <button onclick="startCharacterCooking('생일 미역국', '🥣', 40, 15, 25)" class="btn-dish">
+                    <div class="dish-info">
+                        <span class="dish-emoji">🥣</span>
+                        <div>
+                            <div class="dish-name">생일 미역국</div>
+                            <div class="dish-stats">포만감 +40 • 에너지 +15 • 기분 +25</div>
+                        </div>
+                    </div>
+                    <span class="dish-tag">요리하기</span>
+                </button>
+
+                <button onclick="startCharacterCooking('비빔밥', '🥗', 45, 20, 10)" class="btn-dish">
+                    <div class="dish-info">
+                        <span class="dish-emoji">🥗</span>
+                        <div>
+                            <div class="dish-name">비빔밥</div>
+                            <div class="dish-stats">포만감 +45 • 에너지 +20 • 기분 +10</div>
+                        </div>
+                    </div>
+                    <span class="dish-tag">요리하기</span>
+                </button>
+
+                <button onclick="startCharacterCooking('떡볶이', '🌶️', 30, 10, 25)" class="btn-dish">
+                    <div class="dish-info">
+                        <span class="dish-emoji">🌶️</span>
+                        <div>
+                            <div class="dish-name">떡볶이</div>
+                            <div class="dish-stats">포만감 +30 • 에너지 +10 • 기분 +25</div>
+                        </div>
+                    </div>
+                    <span class="dish-tag">요리하기</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalProjector" class="hidden modal-backdrop modal-backdrop-80">
+        <div class="projector-modal-box">
+            <div class="projector-header">
+                <span class="projector-tag font-mono-code">
+                    <i data-lucide="film" class="icon-sm"></i> 집 영사기
+                </span>
+                <button onclick="closeModal('modalProjector')" class="btn-close-projector">
+                    <i data-lucide="x" class="icon-sm"></i>
+                </button>
+            </div>
+
+            <div class="projector-screen">
+                <div class="projector-emoji" id="projectorEmoji">🎞️</div>
+                <h3 class="projector-title" id="projectorTitle">생일의 조각</h3>
+                <p class="projector-desc" id="projectorDesc">
+                    침실의 카세트테이프, 테라스의 폴라로이드 사진, 주방의 생일 케이크를 모은 다음 영사기를 켜면 서프라이즈가 시작돼!
+                </p>
+                <div class="projector-badges">
+                    <span id="badgeMemory1" class="memory-badge">📼 카세트테이프</span>
+                    <span id="badgeMemory2" class="memory-badge">📸 테라스 폴라로이드</span>
+                    <span id="badgeMemory3" class="memory-badge">🎂 생일 케이크</span>
+                </div>
+            </div>
+
+            <button id="btnStartSurpriseParty" onclick="triggerSurpriseParty()" class="btn-projector-start">
+                ✨ 영사기 켜고 서프라이즈 시작!
+            </button>
+        </div>
+    </div>
+
+    <div id="modalBirthdayCard" class="hidden modal-backdrop modal-backdrop-card">
+        <div class="card-3d-wrapper birthday-card-container" onclick="toggleCardFlip()">
+            <div id="birthdayCardInner" class="card-3d-inner">
+
+                <div class="card-face card-front-outer">
+                    <div class="card-front-inner">
+                        <div class="card-cake-emoji animate-bounce">🎂</div>
+                        <div class="card-subtitle">생일 축하해</div>
+                        <h2 id="cardFrontName" class="font-handwriting card-front-name">승준아!</h2>
+                        <div class="card-age-pill">
+                            <span id="cardFrontAge">22</span>번째 생일 ✨
+                        </div>
+                        <p class="card-click-hint animate-pulse">
+                            <i data-lucide="mouse-pointer-click" class="icon-sm"></i> 카드를 클릭해서 메시지 열기
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-face card-back paper-texture card-back-box">
+                    <div>
+                        <div class="card-back-header">
+                            <span class="card-back-badge">🎉 축하 카드</span>
+                            <span class="card-flip-note">클릭해서 뒤집기</span>
+                        </div>
+                        <h3 class="font-handwriting card-inside-title">
+                            생일 축하해, <span id="cardInsideName">승준!</span>!
+                        </h3>
+                        <p id="cardInsideMessage" class="font-handwriting card-inside-message">
+                            무슨 말을 해야 할지 모르겠는데 <br>
+                            겨울에는 따뜻하게, 여름에는 시원하게 잘 지냈으면 좋겠다! <br><br>
+                        </p>
+                    </div>
+                    <div class="card-back-footer">
+                        <span id="cardSenderName" class="font-handwriting card-sender">— 공주</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-bottom-actions">
+            <button onclick="downloadBirthdayCard()" class="btn-download-card">
+                <i data-lucide="download" class="icon-sm"></i> 저장하기 (PNG)
+            </button>
+            <button onclick="closeModal('modalBirthdayCard')" class="btn-continue-explore">
+                집 계속 둘러보기
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
