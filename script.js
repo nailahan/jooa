@@ -1385,6 +1385,9 @@ function renderGame() {
     ctx.fillStyle = gameState.isNight ? '#0d0a09' : '#181310';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    const isMobile = window.innerWidth < 768;
+    const cameraZoom = isMobile ? 0.68 : 1.0;
+    
     ctx.save();
     ctx.translate(canvas.width / 2, canvas.height / 2);
     ctx.scale(cameraZoom, cameraZoom);
