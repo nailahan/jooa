@@ -1380,3 +1380,55 @@ canvas, .game-canvas {
 .btn-continue-explore:hover {
     background-color: rgba(255, 255, 255, 0.25);
 }
+
+@media (max-width: 768px) {
+  .hud-top-left, .hud-panel, .status-card {
+    transform: scale(0.82);
+    transform-origin: top left;
+    max-width: 52vw;
+  }
+
+  .minimap-container, #minimapWrapper {
+    transform: scale(0.75);
+    transform-origin: top right;
+    right: 8px !important;
+    top: 8px !important;
+  }
+
+  .hint-panel, #questPanel {
+    transform: scale(0.82);
+    transform-origin: top left;
+    top: 135px !important;
+    left: 10px !important;
+    right: auto !important;
+  }
+
+  #joystickZone, .joystick-base {
+    width: 95px !important;
+    height: 95px !important;
+    bottom: 78px !important;
+    left: 16px !important;
+    opacity: 0.78;
+  }
+
+  #actionBtn, .btn-action-mobile {
+    width: 64px !important;
+    height: 64px !important;
+    bottom: 86px !important;
+    right: 16px !important;
+    font-size: 12px !important;
+  }
+
+  .inventory-bar, #inventoryBar {
+    bottom: 10px !important;
+    transform: translateX(-50%) scale(0.85);
+    transform-origin: bottom center;
+  }
+
+  .modal-content, .modal-box {
+    width: 92vw !important;
+    max-height: 82vh !important;
+    padding: 16px !important;
+    font-size: 14px !important;
+  }
+}
