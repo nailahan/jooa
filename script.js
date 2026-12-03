@@ -1386,6 +1386,11 @@ function renderGame() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.scale(cameraZoom, cameraZoom);
+    ctx.translate(-camera.x, -camera.y);
+
+    ctx.save();
     ctx.translate(canvas.width / 2 - camera.x, canvas.height / 2 - camera.y);
 
     // Gambar Lantai & Dinding Tiap Ruangan
