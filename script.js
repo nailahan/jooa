@@ -1393,9 +1393,6 @@ function renderGame() {
     ctx.scale(cameraZoom, cameraZoom);
     ctx.translate(-camera.x, -camera.y);
 
-    ctx.save();
-    ctx.translate(canvas.width / 2 - camera.x, canvas.height / 2 - camera.y);
-
     // Gambar Lantai & Dinding Tiap Ruangan
     for (const rm of ROOMS) {
         ctx.fillStyle = '#2c221e';
